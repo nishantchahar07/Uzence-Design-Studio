@@ -88,7 +88,7 @@ export const GhostVariant: Story = {
 const actionsColumn: Column<Record<string, unknown>> = {
   key: 'actions',
   title: 'Actions',
-  render: (value, row) => (
+  render: (row : any) => (
     <button className="text-blue-500 hover:text-blue-700">
       Edit {row.id as number}
     </button>
