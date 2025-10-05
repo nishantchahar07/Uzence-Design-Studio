@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { cn } from '../../utils/cn';
 
 export type DataTableVariant = 'filled' | 'outlined' | 'ghost';
@@ -35,8 +35,11 @@ const DataTable = <T,>({
   size = 'medium',
   loading = false,
   disabled = false,
+
   selectable = false,
+
   multiple = false,
+
   onRowSelect,
   emptyText = 'No data',
   pageSize,
@@ -76,51 +79,174 @@ const DataTable = <T,>({
     large: 'px-6 py-4',
   };
 
+  const [sortConfig, setSortConfig] = useState<{
+    key: string;
+    order: 'asc' | 'desc';
+  } | null>(null);
+  const [selectedRows, setSelectedRows] = useState<T[]>([]);
+
   const displayedData = pageSize ? data.slice(0, pageSize) : data;
 
+  const sortedData = useMemo(() => {
+    if (!sortConfig) return displayedData;
+    return [...displayedData].sort((a, b) => {
+      const aValue = a[sortConfig.key as keyof T];
+      const bValue = b[sortConfig.key as keyof T];
+      if (aValue < bValue) return sortConfig.order === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortConfig.order === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [displayedData, sortConfig]);
+
+  const handleSort = (key: string) => {
+    setSortConfig((prev) => {
+      if (prev?.key === key) {
+        return prev.order === 'asc' ? { key, order: 'desc' } : null;
+      }
+      return { key, order: 'asc' };
+    });
+  };
+
+  useEffect(() => {
+    if (onRowSelect) {
+      onRowSelect(selectedRows);
+    }
+  }, [selectedRows, onRowSelect]);
+
+  const handleRowSelect = (row: T, checked: boolean) => {
+    if (multiple) {
+      setSelectedRows((prev) =>
+        checked ? [...prev, row] : prev.filter((r) => r !== row),
+      );
+    } else {
+      setSelectedRows(checked ? [row] : []);
+    }
+  };
+
+  const finalData = sortConfig ? sortedData : displayedData;
+
   return (
-    <div
-      className={cn(
-        'overflow-x-auto relative',
-        disabled && 'opacity-50',
-        className,
-      )}
-    >
-      {loading && (
-        <div className="absolute inset-0 bg-white dark:bg-gray-800 bg-opacity-75 flex items-center justify-center z-10">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-        </div>
-      )}
-      <table className={cn('w-full', sizeClasses[size], tableClasses[variant])}>
-        <thead className={cn('text-left', headerClasses[variant])}>
-          <tr>
+    <div className={cn('overflow-x-auto', disabled && 'opacity-50', className)}>
+      <table
+        className={cn('w-full', sizeClasses[size], tableClasses[variant])}
+        role="table"
+      >
+        <thead
+          className={cn('text-left', headerClasses[variant])}
+          role="rowgroup"
+        >
+          <tr role="row">
+            {selectable && (
+              <th
+                className={cn(
+                  paddingClasses[size],
+                  'font-medium text-gray-900 dark:text-gray-100',
+                )}
+                role="columnheader"
+              >
+                {multiple && (
+                  <input
+                    type="checkbox"
+                    checked={
+                      selectedRows.length === finalData.length &&
+                      finalData.length > 0
+                    }
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedRows(finalData);
+                      } else {
+                        setSelectedRows([]);
+                      }
+                    }}
+                  />
+                )}
+              </th>
+            )}
             {columns.map((column) => (
               <th
                 key={column.key}
                 className={cn(
                   paddingClasses[size],
                   'font-medium text-gray-900 dark:text-gray-100',
+                  column.sortable &&
+                    'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-600',
                 )}
                 style={column.width ? { width: column.width } : undefined}
+                role="columnheader"
+                onClick={
+                  column.sortable ? () => handleSort(column.key) : undefined
+                }
               >
-                {column.title}
+                <div className="flex items-center justify-between">
+                  <span>{column.title}</span>
+                  {column.sortable && sortConfig?.key === column.key && (
+                    <span className="ml-1">
+                      {sortConfig.order === 'asc' ? '↑' : '↓'}
+                    </span>
+                  )}
+                </div>
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
-          {displayedData.length === 0 ? (
-            <tr>
+        <tbody role="rowgroup">
+          {loading ? (
+            Array.from({ length: 5 }).map((_, index) => (
+              <tr key={index} className={cn(rowClasses[variant])} role="row">
+                {selectable && (
+                  <td
+                    className={cn(
+                      paddingClasses[size],
+                      'text-gray-700 dark:text-gray-300',
+                    )}
+                    role="cell"
+                  >
+                    <div className="h-4 bg-gray-300 dark:bg-gray-600 animate-pulse rounded"></div>
+                  </td>
+                )}
+                {columns.map((column) => (
+                  <td
+                    key={column.key}
+                    className={cn(
+                      paddingClasses[size],
+                      'text-gray-700 dark:text-gray-300',
+                    )}
+                    role="cell"
+                  >
+                    <div className="h-4 bg-gray-300 dark:bg-gray-600 animate-pulse rounded"></div>
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : finalData.length === 0 ? (
+            <tr role="row">
               <td
-                colSpan={columns.length}
+                colSpan={columns.length + (selectable ? 1 : 0)}
                 className="text-center py-8 text-gray-500 dark:text-gray-400"
+                role="cell"
               >
                 {emptyText}
               </td>
             </tr>
           ) : (
-            displayedData.map((row, index) => (
-              <tr key={index} className={cn(rowClasses[variant])}>
+            finalData.map((row, index) => (
+              <tr key={index} className={cn(rowClasses[variant])} role="row">
+                {selectable && (
+                  <td
+                    className={cn(
+                      paddingClasses[size],
+                      'text-gray-700 dark:text-gray-300',
+                    )}
+                    role="cell"
+                  >
+                    <input
+                      type={multiple ? 'checkbox' : 'radio'}
+                      name={multiple ? undefined : 'row-select'}
+                      checked={selectedRows.includes(row)}
+                      onChange={(e) => handleRowSelect(row, e.target.checked)}
+                    />
+                  </td>
+                )}
                 {columns.map((column) => {
                   const dataKey = column.dataIndex || column.key;
                   const value = row[dataKey as keyof T];
@@ -131,6 +257,7 @@ const DataTable = <T,>({
                         paddingClasses[size],
                         'text-gray-700 dark:text-gray-300',
                       )}
+                      role="cell"
                     >
                       {column.render
                         ? column.render(value, row)

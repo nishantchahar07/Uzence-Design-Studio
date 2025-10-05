@@ -48,9 +48,9 @@ const sampleData = [
 ];
 
 const sampleColumns: Column<Record<string, unknown>>[] = [
-  { key: 'id', title: 'ID' },
-  { key: 'name', title: 'Name' },
-  { key: 'age', title: 'Age' },
+  { key: 'id', title: 'ID', sortable: true },
+  { key: 'name', title: 'Name', sortable: true },
+  { key: 'age', title: 'Age', sortable: true },
   { key: 'city', title: 'City' },
 ];
 
@@ -140,6 +140,24 @@ export const WithPageSize: Story = {
     data: sampleData,
     columns: sampleColumns,
     pageSize: 2,
+  },
+};
+
+export const SelectableMultiple: Story = {
+  args: {
+    data: sampleData,
+    columns: sampleColumns,
+    selectable: true,
+    multiple: true,
+  },
+};
+
+export const SelectableSingle: Story = {
+  args: {
+    data: sampleData,
+    columns: sampleColumns,
+    selectable: true,
+    multiple: false,
   },
 };
 
