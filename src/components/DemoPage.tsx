@@ -1,7 +1,28 @@
 import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { InputField } from './InputField';
 import { DataTable } from './DataTable';
 import type { Column } from './DataTable';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+};
 
 interface User {
   id: string;
@@ -82,8 +103,8 @@ const columns: Column<User>[] = [
       <span
         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
           value === 'active'
-            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-            : 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300'
+            ? 'bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-900 dark:text-green-100'
+            : 'bg-gradient-to-r from-gray-500/20 to-gray-600/20 text-gray-900 dark:text-gray-100'
         }`}
       >
         {value}
@@ -115,17 +136,34 @@ const DemoPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4">
+    <motion.div
+      className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
+        <motion.h1
+          className="text-3xl font-bold text-gray-900 dark:text-white mb-8 bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent"
+          variants={itemVariants}
+        >
           Uzence Design Studio - Component Demo
-        </h1>
+        </motion.h1>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <motion.div
+          className="bg-white/10 dark:bg-white/10 backdrop-blur-md rounded-lg shadow-lg p-6 mb-8 hover:shadow-xl transition-shadow duration-300"
+          variants={itemVariants}
+        >
+          <motion.h2
+            className="text-xl font-semibold bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent mb-4"
+            variants={itemVariants}
+          >
             Search Users
-          </h2>
-          <div className="max-w-md">
+          </motion.h2>
+          <motion.div
+            className="max-w-md"
+            variants={itemVariants}
+          >
             <InputField
               label="Search"
               placeholder="Search by name, email, or role..."
@@ -133,19 +171,29 @@ const DemoPage = () => {
               onChange={handleSearchChange}
               clearable
             />
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <motion.div
+          className="bg-white/10 dark:bg-white/10 backdrop-blur-md rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300"
+          variants={itemVariants}
+        >
+          <motion.h2
+            className="text-xl font-semibold bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent mb-4"
+            variants={itemVariants}
+          >
             Users Table
-          </h2>
-          <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+          </motion.h2>
+          <motion.div
+            className="mb-4 text-sm text-gray-600 dark:text-gray-400"
+            variants={itemVariants}
+          >
             Found {filteredData.length} user
             {filteredData.length !== 1 ? 's' : ''}
             {searchTerm && ` for "${searchTerm}"`}
-          </div>
-          <DataTable
+          </motion.div>
+          <motion.div variants={itemVariants}>
+            <DataTable
             data={filteredData}
             columns={columns}
             selectable={true}
@@ -156,19 +204,28 @@ const DemoPage = () => {
             variant="outlined"
             size="medium"
           />
-        </div>
+          </motion.div>
+        </motion.div>
 
-        {selectedUsers.length > 0 && (
-          <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <p className="text-blue-800 dark:text-blue-200">
-              Selected {selectedUsers.length} user
-              {selectedUsers.length !== 1 ? 's' : ''}:{' '}
-              {selectedUsers.map((u) => u.name).join(', ')}
-            </p>
-          </div>
-        )}
+        <AnimatePresence>
+          {selectedUsers.length > 0 && (
+            <motion.div
+              className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg"
+              initial={{ opacity: 0, y: -20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ duration: 0.3 }}
+            >
+              <p className="text-blue-800 dark:text-blue-200">
+                Selected {selectedUsers.length} user
+                {selectedUsers.length !== 1 ? 's' : ''}:{' '}
+                {selectedUsers.map((u) => u.name).join(', ')}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

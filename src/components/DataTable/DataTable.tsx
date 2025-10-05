@@ -1,8 +1,33 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 
 export type DataTableVariant = 'filled' | 'outlined' | 'ghost';
 export type DataTableSize = 'small' | 'medium' | 'large';
+
+const tableVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const rowVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+};
+
+const headerRowVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.05,
+    },
+  },
+};
 
 export interface Column<T = Record<string, unknown>> {
   key: string;
@@ -46,9 +71,9 @@ const DataTable = <T,>({
   className,
 }: DataTableProps<T>) => {
   const tableClasses = {
-    filled: 'bg-gray-50 dark:bg-gray-800',
-    outlined: 'border border-gray-300 dark:border-gray-600',
-    ghost: 'bg-transparent',
+    filled: 'bg-gray-50 dark:bg-gray-800 dark:bg-white/5 dark:backdrop-blur-md',
+    outlined: 'border border-gray-300 dark:border-gray-600 dark:bg-white/5 dark:backdrop-blur-md',
+    ghost: 'bg-transparent dark:bg-white/5 dark:backdrop-blur-md',
   };
 
   const headerClasses = {
@@ -60,11 +85,11 @@ const DataTable = <T,>({
 
   const rowClasses = {
     filled:
-      'border-b border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700',
+      'border-b border-gray-200 dark:border-gray-600 transition-all duration-200',
     outlined:
-      'border-b border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800',
+      'border-b border-gray-200 dark:border-gray-600 transition-all duration-200',
     ghost:
-      'border-b border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700',
+      'border-b border-gray-200 dark:border-gray-600 transition-all duration-200',
   };
 
   const sizeClasses = {
@@ -126,18 +151,27 @@ const DataTable = <T,>({
   const finalData = sortConfig ? sortedData : displayedData;
 
   return (
-    <div className={cn('overflow-x-auto', disabled && 'opacity-50', className)}>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className={cn('overflow-x-auto', disabled && 'opacity-50', className)}
+    >
       <table
         className={cn('w-full', sizeClasses[size], tableClasses[variant])}
         role="table"
       >
-        <thead
+        <motion.thead
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
           className={cn('text-left', headerClasses[variant])}
           role="rowgroup"
         >
-          <tr role="row">
+          <motion.tr variants={headerRowVariants} initial="hidden" animate="visible" role="row">
             {selectable && (
-              <th
+              <motion.th
+                variants={rowVariants}
                 className={cn(
                   paddingClasses[size],
                   'font-medium text-gray-900 dark:text-gray-100',
@@ -160,10 +194,11 @@ const DataTable = <T,>({
                     }}
                   />
                 )}
-              </th>
+              </motion.th>
             )}
             {columns.map((column) => (
-              <th
+              <motion.th
+                variants={rowVariants}
                 key={column.key}
                 className={cn(
                   paddingClasses[size],
@@ -180,19 +215,28 @@ const DataTable = <T,>({
                 <div className="flex items-center justify-between">
                   <span>{column.title}</span>
                   {column.sortable && sortConfig?.key === column.key && (
-                    <span className="ml-1">
+                    <motion.span
+                      animate={{ rotate: sortConfig.order === 'desc' ? 180 : 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="ml-1"
+                    >
                       {sortConfig.order === 'asc' ? '↑' : '↓'}
-                    </span>
+                    </motion.span>
                   )}
                 </div>
-              </th>
+              </motion.th>
             ))}
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
+          </motion.tr>
+        </motion.thead>
+        <motion.tbody
+          variants={tableVariants}
+          initial="hidden"
+          animate="visible"
+          role="rowgroup"
+        >
           {loading ? (
             Array.from({ length: 5 }).map((_, index) => (
-              <tr key={index} className={cn(rowClasses[variant])} role="row">
+              <motion.tr key={index} variants={rowVariants} className={cn(rowClasses[variant])} role="row">
                 {selectable && (
                   <td
                     className={cn(
@@ -201,7 +245,12 @@ const DataTable = <T,>({
                     )}
                     role="cell"
                   >
-                    <div className="h-4 bg-gray-300 dark:bg-gray-600 animate-pulse rounded"></div>
+                    <motion.div
+                      initial={{ opacity: 0.5 }}
+                      animate={{ opacity: [0.5, 1, 0.5] }}
+                      transition={{ repeat: Infinity, duration: 1.5 }}
+                      className="h-4 bg-gray-300 dark:bg-gray-600 rounded"
+                    ></motion.div>
                   </td>
                 )}
                 {columns.map((column) => (
@@ -213,13 +262,18 @@ const DataTable = <T,>({
                     )}
                     role="cell"
                   >
-                    <div className="h-4 bg-gray-300 dark:bg-gray-600 animate-pulse rounded"></div>
+                    <motion.div
+                      initial={{ opacity: 0.5 }}
+                      animate={{ opacity: [0.5, 1, 0.5] }}
+                      transition={{ repeat: Infinity, duration: 1.5 }}
+                      className="h-4 bg-gray-300 dark:bg-gray-600 rounded"
+                    ></motion.div>
                   </td>
                 ))}
-              </tr>
+              </motion.tr>
             ))
           ) : finalData.length === 0 ? (
-            <tr role="row">
+            <motion.tr variants={rowVariants} role="row">
               <td
                 colSpan={columns.length + (selectable ? 1 : 0)}
                 className="text-center py-8 text-gray-500 dark:text-gray-400"
@@ -227,10 +281,19 @@ const DataTable = <T,>({
               >
                 {emptyText}
               </td>
-            </tr>
+            </motion.tr>
           ) : (
             finalData.map((row, index) => (
-              <tr key={index} className={cn(rowClasses[variant])} role="row">
+              <motion.tr
+                key={index}
+                variants={rowVariants}
+                className={cn(
+                  rowClasses[variant],
+                  selectedRows.includes(row) && 'bg-gradient-to-r from-blue-500/10 to-purple-500/10'
+                )}
+                whileHover={{ scale: 1.02, boxShadow: "0 0 20px rgba(59, 130, 246, 0.3)" }}
+                role="row"
+              >
                 {selectable && (
                   <td
                     className={cn(
@@ -265,12 +328,12 @@ const DataTable = <T,>({
                     </td>
                   );
                 })}
-              </tr>
+              </motion.tr>
             ))
           )}
-        </tbody>
+        </motion.tbody>
       </table>
-    </div>
+    </motion.div>
   );
 };
 
