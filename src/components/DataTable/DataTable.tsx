@@ -258,7 +258,7 @@ const DataTable = <T,>({
                     key={column.key}
                     className={cn(
                       paddingClasses[size],
-                      'text-gray-700 dark:text-gray-300',
+                      'text-gray-700 dark:text-gray-300 text-center',
                     )}
                     role="cell"
                   >
@@ -298,7 +298,7 @@ const DataTable = <T,>({
                   <td
                     className={cn(
                       paddingClasses[size],
-                      'text-gray-700 dark:text-gray-300',
+                      'text-gray-700 dark:text-gray-300 text-center',
                     )}
                     role="cell"
                   >
@@ -318,7 +318,7 @@ const DataTable = <T,>({
                       key={column.key}
                       className={cn(
                         paddingClasses[size],
-                        'text-gray-700 dark:text-gray-300',
+                        'text-gray-700 dark:text-gray-300 text-center',
                       )}
                       role="cell"
                     >

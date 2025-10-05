@@ -144,24 +144,24 @@ const DemoPage = () => {
     >
       <div className="max-w-7xl mx-auto">
         <motion.h1
-          className="text-3xl font-bold text-gray-900 dark:text-white mb-8 bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent"
+          className="text-3xl font-bold text-gray-900 dark:text-white mb-8 bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent text-center"
           variants={itemVariants}
         >
           Uzence Design Studio - Component Demo
         </motion.h1>
 
         <motion.div
-          className="bg-white/10 dark:bg-white/10 backdrop-blur-md rounded-lg shadow-lg p-6 mb-8 hover:shadow-xl transition-shadow duration-300"
+          className="bg-white/10 dark:bg-white/10 backdrop-blur-md rounded-lg shadow-lg p-6 mb-8 hover:shadow-xl transition-shadow duration-300 flex flex-col items-center"
           variants={itemVariants}
         >
           <motion.h2
-            className="text-xl font-semibold bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent mb-4"
+            className="text-xl font-semibold bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent mb-4 text-center"
             variants={itemVariants}
           >
             Search Users
           </motion.h2>
           <motion.div
-            className="max-w-md"
+            className="max-w-md w-full"
             variants={itemVariants}
           >
             <InputField
@@ -175,24 +175,24 @@ const DemoPage = () => {
         </motion.div>
 
         <motion.div
-          className="bg-white/10 dark:bg-white/10 backdrop-blur-md rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300"
+          className="bg-white/10 dark:bg-white/10 backdrop-blur-md rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 flex flex-col items-center"
           variants={itemVariants}
         >
           <motion.h2
-            className="text-xl font-semibold bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent mb-4"
+            className="text-xl font-semibold bg-gradient-to-r from-indigo-500 to-pink-400 bg-clip-text text-transparent mb-4 text-center"
             variants={itemVariants}
           >
             Users Table
           </motion.h2>
           <motion.div
-            className="mb-4 text-sm text-gray-600 dark:text-gray-400"
+            className="mb-4 text-sm text-gray-600 dark:text-gray-400 text-center"
             variants={itemVariants}
           >
             Found {filteredData.length} user
             {filteredData.length !== 1 ? 's' : ''}
             {searchTerm && ` for "${searchTerm}"`}
           </motion.div>
-          <motion.div variants={itemVariants}>
+          <motion.div variants={itemVariants} className="max-w-4xl w-full">
             <DataTable
             data={filteredData}
             columns={columns}
@@ -210,7 +210,7 @@ const DemoPage = () => {
         <AnimatePresence>
           {selectedUsers.length > 0 && (
             <motion.div
-              className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg"
+              className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg mx-auto max-w-md text-center"
               initial={{ opacity: 0, y: -20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
