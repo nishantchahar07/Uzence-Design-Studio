@@ -1,4 +1,5 @@
 import React, { forwardRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn'; // Assume a utility for classnames, or use clsx
 
 export type InputFieldVariant = 'filled' | 'outlined' | 'ghost';
