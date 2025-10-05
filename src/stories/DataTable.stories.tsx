@@ -17,6 +17,24 @@ const meta: Meta<typeof DataTable<Record<string, unknown>>> = {
       control: { type: 'select' },
       options: ['small', 'medium', 'large'],
     },
+    loading: {
+      control: 'boolean',
+    },
+    disabled: {
+      control: 'boolean',
+    },
+    selectable: {
+      control: 'boolean',
+    },
+    multiple: {
+      control: 'boolean',
+    },
+    emptyText: {
+      control: 'text',
+    },
+    pageSize: {
+      control: 'number',
+    },
   },
 };
 
@@ -30,10 +48,10 @@ const sampleData = [
 ];
 
 const sampleColumns: Column<Record<string, unknown>>[] = [
-  { key: 'id', label: 'ID' },
-  { key: 'name', label: 'Name' },
-  { key: 'age', label: 'Age' },
-  { key: 'city', label: 'City' },
+  { key: 'id', title: 'ID' },
+  { key: 'name', title: 'Name' },
+  { key: 'age', title: 'Age' },
+  { key: 'city', title: 'City' },
 ];
 
 export const Default: Story = {
@@ -69,7 +87,7 @@ export const GhostVariant: Story = {
 
 const actionsColumn: Column<Record<string, unknown>> = {
   key: 'actions',
-  label: 'Actions',
+  title: 'Actions',
   render: (value, row) => (
     <button className="text-blue-500 hover:text-blue-700">
       Edit {row.id as number}
@@ -90,6 +108,38 @@ export const LargeSize: Story = {
     data: sampleData,
     columns: sampleColumns,
     size: 'large',
+  },
+};
+
+export const Loading: Story = {
+  args: {
+    data: sampleData,
+    columns: sampleColumns,
+    loading: true,
+  },
+};
+
+export const Disabled: Story = {
+  args: {
+    data: sampleData,
+    columns: sampleColumns,
+    disabled: true,
+  },
+};
+
+export const Empty: Story = {
+  args: {
+    data: [],
+    columns: sampleColumns,
+    emptyText: 'No items found',
+  },
+};
+
+export const WithPageSize: Story = {
+  args: {
+    data: sampleData,
+    columns: sampleColumns,
+    pageSize: 2,
   },
 };
 

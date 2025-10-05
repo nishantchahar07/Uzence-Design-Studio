@@ -5,9 +5,12 @@ export type DataTableVariant = 'filled' | 'outlined' | 'ghost';
 export type DataTableSize = 'small' | 'medium' | 'large';
 
 export interface Column<T = Record<string, unknown>> {
-  key: keyof T;
-  label: string;
+  key: string;
+  title: string;
+  dataIndex?: keyof T;
+  sortable?: boolean;
   render?: (value: T[keyof T], row: T) => React.ReactNode;
+  width?: string | number;
 }
 
 export interface DataTableProps<T = Record<string, unknown>> {
@@ -15,6 +18,13 @@ export interface DataTableProps<T = Record<string, unknown>> {
   columns: Column<T>[];
   variant?: DataTableVariant;
   size?: DataTableSize;
+  loading?: boolean;
+  disabled?: boolean;
+  selectable?: boolean;
+  multiple?: boolean;
+  onRowSelect?: (selectedRows: T[]) => void;
+  emptyText?: string;
+  pageSize?: number;
   className?: string;
 }
 
@@ -23,6 +33,13 @@ const DataTable = <T,>({
   columns,
   variant = 'outlined',
   size = 'medium',
+  loading = false,
+  disabled = false,
+  selectable = false,
+  multiple = false,
+  onRowSelect,
+  emptyText = 'No data',
+  pageSize,
   className,
 }: DataTableProps<T>) => {
   const tableClasses = {
@@ -59,42 +76,71 @@ const DataTable = <T,>({
     large: 'px-6 py-4',
   };
 
+  const displayedData = pageSize ? data.slice(0, pageSize) : data;
+
   return (
-    <div className={cn('overflow-x-auto', className)}>
+    <div
+      className={cn(
+        'overflow-x-auto relative',
+        disabled && 'opacity-50',
+        className,
+      )}
+    >
+      {loading && (
+        <div className="absolute inset-0 bg-white dark:bg-gray-800 bg-opacity-75 flex items-center justify-center z-10">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+        </div>
+      )}
       <table className={cn('w-full', sizeClasses[size], tableClasses[variant])}>
         <thead className={cn('text-left', headerClasses[variant])}>
           <tr>
             {columns.map((column) => (
               <th
-                key={String(column.key)}
+                key={column.key}
                 className={cn(
                   paddingClasses[size],
                   'font-medium text-gray-900 dark:text-gray-100',
                 )}
+                style={column.width ? { width: column.width } : undefined}
               >
-                {column.label}
+                {column.title}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {data.map((row, index) => (
-            <tr key={index} className={cn(rowClasses[variant])}>
-              {columns.map((column) => (
-                <td
-                  key={String(column.key)}
-                  className={cn(
-                    paddingClasses[size],
-                    'text-gray-700 dark:text-gray-300',
-                  )}
-                >
-                  {column.render
-                    ? column.render(row[column.key], row)
-                    : String(row[column.key])}
-                </td>
-              ))}
+          {displayedData.length === 0 ? (
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="text-center py-8 text-gray-500 dark:text-gray-400"
+              >
+                {emptyText}
+              </td>
             </tr>
-          ))}
+          ) : (
+            displayedData.map((row, index) => (
+              <tr key={index} className={cn(rowClasses[variant])}>
+                {columns.map((column) => {
+                  const dataKey = column.dataIndex || column.key;
+                  const value = row[dataKey as keyof T];
+                  return (
+                    <td
+                      key={column.key}
+                      className={cn(
+                        paddingClasses[size],
+                        'text-gray-700 dark:text-gray-300',
+                      )}
+                    >
+                      {column.render
+                        ? column.render(value, row)
+                        : String(value)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>
