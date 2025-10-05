@@ -11,6 +11,9 @@ const dirname =
 
 export default defineConfig({
   plugins: [react()],
+   build: {
+    outDir: 'dist',
+  },
   test: {
     projects: [
       {
